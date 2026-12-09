@@ -1,3 +1,11 @@
+## [0.5.1](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.5.1) - 2026-12-09
+
+### 🐛 Fixes
+
+- **hk**: Skip the rumdl step with skip_steps in mdsmith repositories ([#65](https://github.com/gootecks/hooks-lint-format/pull/65))
+
+  The documented for/when generator left the base rumdl step running. skip_steps keeps it out of every hook, hk check, hk fix and --step. test:hk-mdsmith-step now asserts hk check --all runs mdsmith and never rumdl.
+
 ## [0.5.0](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.5.0) - 2026-12-09
 
 ### ✨ Features
