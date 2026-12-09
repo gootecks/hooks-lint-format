@@ -202,7 +202,7 @@ hk test --step swiftformat --step swiftlint
 '''
 
 [tasks."test:hk-mdsmith-step"]
-description = "hk test passes the mdsmith step of hk/mdsmith.pkl in a consumer that replaces the base rumdl step with it"
+description = "hk test passes the mdsmith step of hk/mdsmith.pkl, and hk check runs mdsmith and never rumdl in a consumer that skips rumdl"
 dir = "{{config_root}}"
 shell = "bash -c"
 run = '''
@@ -216,19 +216,17 @@ cat > hk.pkl <<PKL
 amends "file://$root/hk/hk.pkl"
 import "file://$root/hk/mdsmith.pkl" as Mdsmith
 
-steps = new {
-    for (name, step in super.steps) {
-        when (name != "rumdl") {
-            [name] = step
-        }
-    }
+skip_steps = List("rumdl")
+
+steps {
     ["mdsmith"] = Mdsmith.mdsmith
 }
 PKL
-tests=$(hk test --list)
-grep -q '^mdsmith :: ' <<<"$tests"
-grep -q '^oxfmt :: ' <<<"$tests"
-if grep -q '^rumdl :: ' <<<"$tests"; then echo "rumdl step still present" >&2; exit 1; fi
+printf '# Title\n\nSome text.\n' > doc.md
+git add hk.pkl doc.md
+out=$(hk check --all 2>&1 || true)
+grep -q 'mdsmith' <<<"$out"
+if grep -q 'rumdl' <<<"$out"; then echo "hk check still runs the rumdl step" >&2; exit 1; fi
 hk test --step mdsmith
 '''
 

@@ -134,27 +134,24 @@ Running both tools on the same files would make two formatters fight over them, 
 1. Add the `github:jeduden/mdsmith` pin from [../mise/mise.toml](../mise/mise.toml) to `mise.toml` and leave out the `rumdl` pin.
 2. Keep the repository's own `.mdsmith.yml`; the kit ships no mdsmith config.
    mdsmith does not look for its config in parent directories, so a nested repository needs its own copy.
-3. Import the module, drop `rumdl` from the inherited steps and add `mdsmith` in `hk.pkl`:
+3. Import the module, skip `rumdl` and add `mdsmith` in `hk.pkl`:
 
    ```pkl
    import "package://github.com/gootecks/hooks-lint-format/releases/download/v0.5.0/hk-base@0.5.0#/mdsmith.pkl" as Mdsmith
 
-   steps = new {
-       for (name, step in super.steps) {
-           when (name != "rumdl") {
-               [name] = step
-           }
-       }
+   skip_steps = List("rumdl")
+
+   steps {
        ["mdsmith"] = Mdsmith.mdsmith
    }
    ```
 
-   hk's Pkl evaluator rejects `super.steps.toMap().remove("rumdl")`, so the generator copies every base step except `rumdl`.
-   Repository steps such as the Python ones go in the same block after `mdsmith`.
+   `skip_steps` keeps hk from running `rumdl` in every hook, `hk check`, `hk fix` and `--step rumdl`.
+   Redefining `steps` with `new { for ... when (name != "rumdl") ... }` does not drop the step: hk still runs the base `rumdl`.
    The version in the URL changes with the other three kit version places ([Pinning and upgrading](#pinning-and-upgrading)).
 
 The repository gives up `hlf-rumdl-docs-check` with rumdl: its `callout/*` and `ref/*` checks read rumdl's parsed elements.
-`mise run test:hk-mdsmith-step` runs the step's tests against the local `mdsmith.pkl` and checks that the `rumdl` step is gone.
+`mise run test:hk-mdsmith-step` runs the step's tests against the local `mdsmith.pkl` and checks that `hk check --all` runs mdsmith and never rumdl.
 
 ## Hooks
 
