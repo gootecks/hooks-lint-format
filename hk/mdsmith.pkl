@@ -1,0 +1,17 @@
+import "package://github.com/jdx/hk/releases/download/v2.12.0/hk@2.12.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.12.0/hk@2.12.0#/builtins/test/helpers.pkl" as TestHelpers
+
+mdsmith: Config.Step = new {
+    glob = List("**/*.md", "**/*.markdown")
+    check = "mdsmith check {{files}}"
+    fix = "mdsmith fix {{files}}"
+    tests = new {
+        local const testMaker = new TestHelpers.TestMaker { filename = "foo.md" }
+        local const bad = "# Title\n\nSome text."
+        local const good = "# Title\n\nSome text.\n"
+        ["check bad file"] = testMaker.checkFail(bad, 1)
+        ["check good file"] = testMaker.checkPass(good)
+        ["fix bad file"] = testMaker.fixPass(bad, good)
+        ["fix good file"] = testMaker.fixPass(good, good)
+    }
+}

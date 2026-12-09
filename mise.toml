@@ -8,6 +8,9 @@ rumdl = "0.3.2"
 "npm:oxlint" = "1.92.0"
 uv = "0.11.26"
 git-cliff = "2.14.2"
+swiftformat = "0.64.7"
+swiftlint = "0.65.1"
+"github:jeduden/mdsmith" = "0.55.0"
 
 [env]
 _.path = ["{{config_root}}/bin"]
@@ -158,6 +161,73 @@ mise trust -q
 out=$(hk check --step rumdl mixed.md 2>&1 || true)
 grep -q 'MD018' <<<"$out"
 grep -q 'ref/task' <<<"$out"
+'''
+
+[tasks."test:hk-steps"]
+description = "hk test passes every step's tests in a consumer that amends the local hk/hk.pkl"
+dir = "{{config_root}}"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+root=$PWD
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+git init -q
+printf 'amends "file://%s/hk/hk.pkl"\n' "$root" > hk.pkl
+hk test
+'''
+
+[tasks."test:hk-swift-steps"]
+description = "hk test passes the swiftformat and swiftlint steps of hk/swift.pkl in a consumer that imports the local module"
+dir = "{{config_root}}"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+root=$PWD
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+git init -q
+cat > hk.pkl <<PKL
+amends "file://$root/hk/hk.pkl"
+import "file://$root/hk/swift.pkl" as Swift
+
+steps {
+    ["swiftformat"] = Swift.swiftformat
+    ["swiftlint"] = Swift.swiftlint
+}
+PKL
+hk test --step swiftformat --step swiftlint
+'''
+
+[tasks."test:hk-mdsmith-step"]
+description = "hk test passes the mdsmith step of hk/mdsmith.pkl, and hk check runs mdsmith and never rumdl in a consumer that skips rumdl"
+dir = "{{config_root}}"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+root=$PWD
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+git init -q
+cat > hk.pkl <<PKL
+amends "file://$root/hk/hk.pkl"
+import "file://$root/hk/mdsmith.pkl" as Mdsmith
+
+skip_steps = List("rumdl")
+
+steps {
+    ["mdsmith"] = Mdsmith.mdsmith
+}
+PKL
+printf '# Title\n\nSome text.\n' > doc.md
+git add hk.pkl doc.md
+out=$(hk check --all 2>&1 || true)
+grep -q 'mdsmith' <<<"$out"
+if grep -q 'rumdl' <<<"$out"; then echo "hk check still runs the rumdl step" >&2; exit 1; fi
+hk test --step mdsmith
 '''
 
 [tasks."test:nlpm-check"]

@@ -1,3 +1,57 @@
+## [0.5.1](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.5.1) - 2026-12-09
+
+### 🐛 Fixes
+
+- **hk**: Skip the rumdl step with skip_steps in mdsmith repositories ([#65](https://github.com/gootecks/hooks-lint-format/pull/65))
+
+  The documented for/when generator left the base rumdl step running. skip_steps keeps it out of every hook, hk check, hk fix and --step. test:hk-mdsmith-step now asserts hk check --all runs mdsmith and never rumdl.
+
+## [0.5.0](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.5.0) - 2026-12-09
+
+### ✨ Features
+
+- **hk**: Add an mdsmith step module that replaces rumdl per repository ([#63](https://github.com/gootecks/hooks-lint-format/pull/63))
+
+  Repositories that use mdsmith as their only Markdown tool import hk/mdsmith.pkl and drop the base rumdl step. Adds the mdsmith pin, docs, the adopt-skill step and the test:hk-mdsmith-step task.
+
+## [0.4.0](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.4.0) - 2026-11-18
+
+### ✨ Features
+
+- **rumdl**: Reflow prose to one sentence per line and cap aligned tables at 120
+
+  MD013 reflow-mode normalize put a whole paragraph on one line, which is hard to read in an editor and makes one edit a paragraph-wide diff. sentence-per-line renders the same on GitHub. MD060 had no width limit with line-length = 0 and tables = false, so wide tables were padded to hundreds of columns; max-width = 120 writes those compact. rules-table.py emits its intro one sentence per line so the generated table passes the new config.
+
+- **rumdl**: Sentence-per-line reflow, MD060 max-width and Markdown style ([#61](https://github.com/gootecks/hooks-lint-format/pull/61))
+
+  feat(rumdl): sentence-per-line reflow, MD060 max-width and Markdown style
+
+### 📝 Docs
+
+- **rumdl**: Document sentence-per-line, table width and Markdown style
+
+  markdown-convention.md explains one sentence per line and adds a Markdown style section (short table cells, name runs as lists, commands in sh blocks, top-level alerts, standard flavor). rumdl/README.md describes the new MD013 and MD060 settings and how a consumer upgrades with one reflow commit recorded in .git-blame-ignore-revs; SKILL.md points the upgrade step at it. These files are reflowed with their edits.
+
+## [0.3.0](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.3.0) - 2026-11-18
+
+### ✨ Features
+
+- **swift**: Add swiftformat and swiftlint hk steps and shared configs ([#60](https://github.com/gootecks/hooks-lint-format/pull/60))
+
+## [0.2.2](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.2.2) - 2026-11-18
+
+### 🐛 Fixes
+
+- **hk**: Replace oxlint step tests that fail under --type-check ([#56](https://github.com/gootecks/hooks-lint-format/pull/56))
+
+  The oxlint step amends the builtin ox_lint and adds --type-aware --type-check, but kept the builtin's tests. Their bare return statement is not a TypeScript program, and oxlint 1.92 applies the double-comparisons fix only as a suggestion, so hk test failed 3 oxlint tests in every consumer. Use a typed exported function and no-extra-non-null-assertion, and add test:hk-steps to run hk test in a consumer of the local hk.pkl.
+
+### 📦️ Build and CI
+
+- Release the kit from main with cz bump ([#58](https://github.com/gootecks/hooks-lint-format/pull/58))
+
+  release.yml ran on a hand-pushed v* tag, so each release needed a cz bump PR and a manual tag, and a tag without the bump produced a release with no assets (#43). Follow github/release.yml: on push to main, cz bump --get-next decides, cz bump commits and tags, the job checks hk/PklProject, packages hk-base and the scripts, pushes commit and tag atomically and publishes the release with its assets.
+
 ## [0.2.1](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.2.1) - 2026-11-16
 
 ### 🐛 Fixes
