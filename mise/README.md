@@ -9,6 +9,7 @@ Pinned in `[tools]`:
 - `hk`: hooks, `hk check`.
 - `actionlint`, `zizmor`, `rumdl`, `oxfmt`, `oxlint`: the step of the same name.
 - `swiftformat`, `swiftlint`: the Swift steps, which Swift repositories add ([../hk](../hk/README.md#swift-repositories)); other repositories leave the pins out.
+- `github:jeduden/mdsmith`: the `mdsmith` step, which repositories that use mdsmith instead of rumdl add in place of the `rumdl` pin ([../hk](../hk/README.md#mdsmith-repositories)); other repositories leave the pin out.
 - `uv`: `hlf-rumdl-docs-check` and `hlf-nlpm-check` (`uv run --script`) and `release:preview`.
 - `github:gootecks/hooks-lint-format`: `hlf-rumdl-fix`, `hlf-rumdl-docs-check`, `hlf-nlpm-check` and the vendored `nlpm-check` from the release's `bin` directory.
 

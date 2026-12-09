@@ -10,6 +10,7 @@ uv = "0.11.26"
 git-cliff = "2.14.2"
 swiftformat = "0.64.7"
 swiftlint = "0.65.1"
+"github:jeduden/mdsmith" = "0.55.0"
 
 [env]
 _.path = ["{{config_root}}/bin"]
@@ -198,6 +199,37 @@ steps {
 }
 PKL
 hk test --step swiftformat --step swiftlint
+'''
+
+[tasks."test:hk-mdsmith-step"]
+description = "hk test passes the mdsmith step of hk/mdsmith.pkl in a consumer that replaces the base rumdl step with it"
+dir = "{{config_root}}"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+root=$PWD
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+git init -q
+cat > hk.pkl <<PKL
+amends "file://$root/hk/hk.pkl"
+import "file://$root/hk/mdsmith.pkl" as Mdsmith
+
+steps = new {
+    for (name, step in super.steps) {
+        when (name != "rumdl") {
+            [name] = step
+        }
+    }
+    ["mdsmith"] = Mdsmith.mdsmith
+}
+PKL
+tests=$(hk test --list)
+grep -q '^mdsmith :: ' <<<"$tests"
+grep -q '^oxfmt :: ' <<<"$tests"
+if grep -q '^rumdl :: ' <<<"$tests"; then echo "rumdl step still present" >&2; exit 1; fi
+hk test --step mdsmith
 '''
 
 [tasks."test:nlpm-check"]
