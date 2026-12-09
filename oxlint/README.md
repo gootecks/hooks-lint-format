@@ -52,6 +52,22 @@ The template only adds one override:
 
 `$schema` points at the published schema because oxlint comes from mise, not `node_modules`.
 
+### Classic scripts that share globals
+
+Some repositories load plain browser scripts into one page (or concatenate them into one HTML file), so a top-level function in one file is called from another.
+oxlint parses every file as a module: it ignores the `no-unused-vars` option `"vars": "local"` and `/* exported name */` comments, and reports each cross-file global as unused.
+With `--deny-warnings` that fails the step.
+
+Put the exception on each such declaration, with its reason:
+
+```js
+// oxlint-disable-next-line no-unused-vars -- used by other dashboard scripts
+function chartCanvas(panel) {
+```
+
+Do not turn the rule off for the scripts' glob: it still catches dead locals there.
+Converting the scripts to ES modules removes the exceptions; that is a refactor of its own.
+
 ## Existing codebases with a backlog
 
 `--type-check` usually surfaces a backlog.
