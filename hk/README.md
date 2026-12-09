@@ -46,22 +46,24 @@ It runs `cz bump`, fails unless the bumped `version` in `PklProject` matches, ru
 
 ## Steps
 
-| Step          | Files                                        | Check                                                                                                  | Fix                     |
+| Step | Files | Check | Fix |
 | ------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------- |
-| `actionlint`  | `.github/workflows/*.yml`                    | builtin ([../actionlint](../actionlint/README.md))                                                     | none                    |
-| `oxfmt`       | JS/TS, JSON, YAML, TOML, CSS, HTML, and more | builtin ([../oxfmt](../oxfmt/README.md))                                                               | builtin                 |
-| `oxlint`      | JS/TS                                        | `--type-aware --type-check --deny-warnings` ([../oxlint](../oxlint/README.md))                         | same flags plus `--fix` |
-| `nlpm`        | whole repository (no `{{files}}`)            | `hlf-nlpm-check` ([below](#hlf-nlpm-check))                                                            | none                    |
-| `rumdl`       | `**/*.md`, `**/*.markdown`, `**/*.mdx`       | `rumdl check --deny-config-warnings` then `hlf-rumdl-docs-check` ([../rumdl](../rumdl/README.md))      | `hlf-rumdl-fix`         |
-| `zizmor`      | workflows, `action.yml`, dependabot          | builtin ([../zizmor](../zizmor/README.md))                                                             | builtin, `zizmor --fix` |
-| `ruff`        | Python (added per repository, below)         | builtin through `uv run`                                                                               | builtin                 |
-| `ruff-format` | Python (added per repository, below)         | builtin through `uv run`                                                                               | builtin                 |
-| `ty`          | Python (added per repository, below)         | builtin through `uv run`                                                                               | none                    |
-| `swiftformat` | Swift (added per repository, below)          | `swiftformat --lint` ([../swiftformat](../swiftformat/README.md))                                      | `swiftformat`           |
-| `swiftlint`   | Swift (added per repository, below)          | `swiftlint lint --strict` ([../swiftlint](../swiftlint/README.md))                                     | none                    |
+| `actionlint` | `.github/workflows/*.yml` | builtin ([../actionlint](../actionlint/README.md)) | none |
+| `oxfmt` | JS/TS, JSON, YAML, TOML, CSS, HTML, and more | builtin ([../oxfmt](../oxfmt/README.md)) | builtin |
+| `oxlint` | JS/TS | `--type-aware --type-check --deny-warnings` ([../oxlint](../oxlint/README.md)) | same flags plus `--fix` |
+| `nlpm` | whole repository (no `{{files}}`) | `hlf-nlpm-check` ([below](#hlf-nlpm-check)) | none |
+| `rumdl` | `**/*.md`, `**/*.markdown`, `**/*.mdx` | `rumdl check --deny-config-warnings` then `hlf-rumdl-docs-check` ([../rumdl](../rumdl/README.md)) | `hlf-rumdl-fix` |
+| `zizmor` | workflows, `action.yml`, dependabot | builtin ([../zizmor](../zizmor/README.md)) | builtin, `zizmor --fix` |
+| `ruff` | Python (added per repository, below) | builtin through `uv run` | builtin |
+| `ruff-format` | Python (added per repository, below) | builtin through `uv run` | builtin |
+| `ty` | Python (added per repository, below) | builtin through `uv run` | none |
+| `swiftformat` | Swift (added per repository, below) | `swiftformat --lint` ([../swiftformat](../swiftformat/README.md)) | `swiftformat` |
+| `swiftlint` | Swift (added per repository, below) | `swiftlint lint --strict` ([../swiftlint](../swiftlint/README.md)) | none |
+| `mdsmith` | `**/*.md`, `**/*.markdown` (replaces `rumdl` per repository, below) | `mdsmith check` | `mdsmith fix` |
 
 hk runs steps in parallel.
 The steps share no files: oxfmt ignores Markdown through `ignorePatterns` in `.oxfmtrc.json`, so rumdl alone formats and lints Markdown and no step depends on another.
+A repository that adds `mdsmith` removes `rumdl`, so Markdown still has one owner.
 `--deny-config-warnings` makes a misspelled key in `.rumdl.toml` fail the step instead of being ignored.
 
 `hk test` runs each step's tests in a temporary directory, including in repositories without the step's file types.
@@ -122,6 +124,37 @@ A Swift repository imports it and adds the two steps:
 
 swiftformat is the only formatter; swiftlint has no fix command and reports what is left.
 `mise run test:hk-swift-steps` runs both steps' tests against the local `swift.pkl`.
+
+## mdsmith repositories
+
+Some repositories use [mdsmith](https://github.com/jeduden/mdsmith) instead of rumdl as their only Markdown linter and formatter.
+The package ships an `mdsmith` step in `mdsmith.pkl`, next to `hk.pkl`; hk has no mdsmith builtin.
+Running both tools on the same files would make two formatters fight over them, so such a repository replaces the base `rumdl` step:
+
+1. Add the `github:jeduden/mdsmith` pin from [../mise/mise.toml](../mise/mise.toml) to `mise.toml` and leave out the `rumdl` pin.
+2. Keep the repository's own `.mdsmith.yml`; the kit ships no mdsmith config.
+   mdsmith does not look for its config in parent directories, so a nested repository needs its own copy.
+3. Import the module, drop `rumdl` from the inherited steps and add `mdsmith` in `hk.pkl`:
+
+   ```pkl
+   import "package://github.com/gootecks/hooks-lint-format/releases/download/v0.4.0/hk-base@0.4.0#/mdsmith.pkl" as Mdsmith
+
+   steps = new {
+       for (name, step in super.steps) {
+           when (name != "rumdl") {
+               [name] = step
+           }
+       }
+       ["mdsmith"] = Mdsmith.mdsmith
+   }
+   ```
+
+   hk's Pkl evaluator rejects `super.steps.toMap().remove("rumdl")`, so the generator copies every base step except `rumdl`.
+   Repository steps such as the Python ones go in the same block after `mdsmith`.
+   The version in the URL changes with the other three kit version places ([Pinning and upgrading](#pinning-and-upgrading)).
+
+The repository gives up `hlf-rumdl-docs-check` with rumdl: its `callout/*` and `ref/*` checks read rumdl's parsed elements.
+`mise run test:hk-mdsmith-step` runs the step's tests against the local `mdsmith.pkl` and checks that the `rumdl` step is gone.
 
 ## Hooks
 

@@ -106,6 +106,8 @@ Adoption is a global mise task, not a copy: the kit is delivered by version (tag
    Fix ty findings in code; no `# ty: ignore`, no rule set to `ignore`, no `exclude` entry.
 10. Swift: add the `swiftformat` and `swiftlint` pins to `mise.toml`, copy `KIT/swiftformat/.swiftformat` and `KIT/swiftlint/.swiftlint.yml` to the repository root, set `--swiftversion` in `.swiftformat`, and import `swift.pkl` from the `hk-base` package in the amending `hk.pkl` to add both steps (`KIT/hk/README.md`, "Swift repositories"). swiftformat formats; swiftlint has no fix command.
     Fix swiftlint findings in code; no `// swiftlint:disable`, no `disabled_rules` entry beyond the kit's formatter overlap.
+11. mdsmith instead of rumdl: when the repository already uses mdsmith as its Markdown linter and formatter and the user keeps it, pin `github:jeduden/mdsmith` instead of `rumdl`, keep its `.mdsmith.yml`, and in the amending `hk.pkl` import `mdsmith.pkl` from the `hk-base` package and replace the `rumdl` step with the `mdsmith` step (`KIT/hk/README.md`, "mdsmith repositories").
+    Skip the `.rumdl.toml` and `.rumdl_cache/` items of steps 6 to 8 in such a repository.
 
 The `docs-drift`, `unslop` and `tsrs:install` global tasks (in the maintainer's `~/.config/mise`) and the czg commit prompt (in `~/.config/hk/config.pkl`) are not part of the kit, and `repo-adopt` does not write them.
 
