@@ -1,3 +1,11 @@
+## [0.5.0](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.5.0) - 2026-12-09
+
+### ✨ Features
+
+- **hk**: Add an mdsmith step module that replaces rumdl per repository ([#63](https://github.com/gootecks/hooks-lint-format/pull/63))
+
+  Repositories that use mdsmith as their only Markdown tool import hk/mdsmith.pkl and drop the base rumdl step. Adds the mdsmith pin, docs, the adopt-skill step and the test:hk-mdsmith-step task.
+
 ## [0.4.0](https://github.com/gootecks/hooks-lint-format/releases/tag/v0.4.0) - 2026-11-18
 
 ### ✨ Features
